@@ -21,11 +21,18 @@ def read_barcode_dpi(path : str, dpi : int) -> str:
             int(w_img * 0.95),
             int(h_img * 0.14),
         ))
-
+    # import os
+    # name = os.path.splitext(os.path.basename(path))[0]
+    # crop.save(f"{name}_highlighted.png")
+    
     detectedBarcodes = decode(crop)
  
     if not detectedBarcodes:
+        # import os
+        # name = os.path.splitext(os.path.basename(path))[0]
+        # crop.save(f"error_{name}_highlighted.png")
         raise ValueError(f"Could not detect barcode in {path}")
+        
     else:
         if len(detectedBarcodes) > 1:
             raise ValueError(f"Unexpected number of barcode detected: {len(detectedBarcodes)}")
@@ -70,6 +77,7 @@ def read_barcode(path : str) -> str:
 
     # import os
     # name = os.path.splitext(os.path.basename(path))[0]
+    # print(f"{name}_highlighted.png")
     # crop.save(f"{name}_highlighted.png")
     
     detectedBarcodes = decode(crop)

@@ -186,6 +186,7 @@ class RptConfig():
                 "colonne_barcode" : ConfigElement("Barcode", str, display='Colonne "barcode"'),
                 "colonne_TRI1" : ConfigElement("TRI1", str, display='Colonne "TR1"'),
                 "colonne_A1" : ConfigElement("Iban", str, display='Colonne "A1"'),
+                "colonne_div" : ConfigElement("Division", str, display='Colonne "Division"'),
 
             },
 

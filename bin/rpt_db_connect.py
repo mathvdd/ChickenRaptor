@@ -8,6 +8,24 @@ from rpt_config import validate_date
 import logging
 import hashlib
 
+def get_db(config):
+    if config["accdb_over_xlsx"].get_value():
+        logging.info(f"Using {config['accdb_path'].get_value()} file as database")
+        db_path = validate_file_path(config["accdb_path"].get_value(), "accdb_path")
+        import_method = access2pd
+    else:
+        logging.info(f"Using {config['xlsx_path'].get_value()} file as database")
+        db_path = validate_file_path(config["xlsx_path"].get_value(), "xlsx_path")
+        import_method = xlsx2pd
+    
+    db_data = DbData(
+        db_path = db_path,
+        column_names = {k: v.get_value() for k, v in config.items() if k.startswith("colonne_")},
+        import_method = import_method
+    )
+
+    return db_data
+
 def access2pd(db_path, column_names, table_name="T_Contrats"):
 
     if os.name == "posix":
@@ -20,7 +38,6 @@ def access2pd(db_path, column_names, table_name="T_Contrats"):
 
         raw_div = subprocess.check_output(["mdb-export", db_path, "T_Divisions"])
         df_div = pd.read_csv(StringIO(raw_div.decode("utf-8", errors="replace")))
-        print(df.columns)
 
         df = df.merge(
             df_div[["NUMDIV", "MAILCONT"]],
@@ -85,7 +102,7 @@ def access2pd(db_path, column_names, table_name="T_Contrats"):
     df["Barcode"] = "C" + df["Id"].astype(str) + df["Division"].astype(str)
     df["DateIn"] = pd.to_datetime(df["DateIn"], errors="coerce", format="%m/%d/%y %H:%M:%S",)
     df["DateOut"] = pd.to_datetime(df["DateOut"], errors="coerce", format="%m/%d/%y %H:%M:%S",)
-    df = df[["Id", "Nom", "Prenom", "RegistreNational", "EMail", "DateIn", "DateOut", "Barcode", "A1", "MAILCONT"]].sort_values("DateIn", ascending=False)
+    df = df[["Id", "Nom", "Prenom", "RegistreNational", "EMail", "DateIn", "DateOut", "Barcode", "A1", "MAILCONT", "Division"]].sort_values("DateIn", ascending=False)
     df["DateIn"] = df["DateIn"].dt.strftime("%d/%m/%Y")
     df["DateOut"] = df["DateOut"].dt.strftime("%d/%m/%Y")
     df["A1"] = df["A1"] = df["A1"].astype(str).str.split().str[0]
@@ -214,7 +231,7 @@ class NRExtractor:
             "RN":None,
             "name": None,
             "date_in":None,
-            "date_out":None
+            "date_out":None,
             }
 
         with open(self.pdf_path, "rb") as fp:
@@ -254,7 +271,6 @@ class NRExtractor:
                 validate_date(date)
                 res["date_out"] = date
 
-
             if not (None in res.values()):
                 return res
             
@@ -278,6 +294,7 @@ class NRExtractor:
                 res['date_out'] = blstr[:2] + '/' + blstr[2:4] + '/' + blstr[4:8]
                 break
         if not (None in res.values()):
+            logging.warning(f"Alternative method for extraction. Check is ok for: \n{res}")
             return res
 
         raise ValueError(f"Could not extract info from {self.pdf_path}: {res}")
@@ -299,9 +316,9 @@ class NRExtractor:
         return int(line[13:34].replace(" ",""))
 
 
-def info_from_RN(xlsx_data: DbData, file : str) -> dict:
+def info_from_RN(xlsx_data: DbData, file : str, get_hash : bool =False) -> dict:
     with NRExtractor(file) as ext:
-        pdf_info = ext.extract()
+        pdf_info = ext.extract(get_hash=get_hash)
     pdict = xlsx_data.return_from_RN(pdf_info["RN"])
     
     for item in [xlsx_data.column_names['colonne_mail'], xlsx_data.column_names['colonne_nom'], xlsx_data.column_names['colonne_prenom']]:

@@ -3,7 +3,7 @@ import os
 import pymupdf
 from rpt_barcode import read_barcode_dpis
 from rpt_config import validate_path, validate_file_path
-from rpt_db_connect import NRExtractor
+from rpt_db_connect import NRExtractor, info_from_RN, get_db
 import zipfile
 import uuid
 
@@ -103,7 +103,7 @@ class pdfAnnotater():
 def rename_C4(output_path, paramdict):
     head, tail = os.path.split(output_path)
     root, ext = os.path.splitext(tail)
-    new_name = os.path.join( head, f"{paramdict['name'][:].replace(' ', '_')}_{paramdict['date_out'].replace('/','_')}_{paramdict['hash'][:4]}{ext}".replace('__','_'))
+    new_name = os.path.join( head, f"{paramdict['Division']}_{paramdict['name'][:].replace(' ', '_')}_{paramdict['date_out'].replace('/','_')}_{paramdict['hash'][:4]}{ext}".replace('__','_'))
     return new_name
 
 def make_all_annotations(config: dict, rename = None):
@@ -151,8 +151,11 @@ def make_all_annotations(config: dict, rename = None):
             output_file = os.path.join(config["output_folder"].get_value(),  fil[:-4] + config.get("append_to_name").get_value() + '.pdf')
         else:
             output_file = os.path.join(config["output_folder"].get_value(), fil)
-        if rename is not None:        
-            output_file = rename(output_file, NRExtractor(input_file).extract(get_hash=True))
+        if rename is not None:
+            # print(NRExtractor(input_file).extract(get_hash=True))
+            db_data = get_db(config)
+            # print(info_from_RN(db_data, input_file))
+            output_file = rename(output_file, info_from_RN(db_data, input_file, get_hash=True))
 
         logging.info(f"{count}/{len(files)} Annotating and moving {os.path.basename(input_file)} ({os.path.basename(output_file)})")
 

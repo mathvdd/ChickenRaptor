@@ -21,26 +21,13 @@ def replace_in_text(to_parse : str, replace : dict, log_name : str):
 
 def send_emails(config: dict, perso_info_extract):
 
-    if config["accdb_over_xlsx"].get_value():
-        logging.info(f"Using {config['accdb_path'].get_value()} file as database")
-        db_path = validate_file_path(config["accdb_path"].get_value(), "accdb_path")
-        import_method = rpt_db_connect.access2pd
-    else:
-        logging.info(f"Using {config['xlsx_path'].get_value()} file as database")
-        db_path = validate_file_path(config["xlsx_path"].get_value(), "xlsx_path")
-        import_method = rpt_db_connect.xlsx2pd
+    db_data = rpt_db_connect.get_db(config)
     
     validate_path(config["to_send_folder_path"].get_value(), "to_send_folder_path")
     copy_after_send_path = validate_path(config["copy_after_send_path"].get_value(), "copy_after_send_path", none_allowed=True)
     
     if copy_after_send_path is None:
         logging.info("copy_after_send_path not defined, will not copy")
-
-    db_data = rpt_db_connect.DbData(
-        db_path = db_path,
-        column_names = {k: v.get_value() for k, v in config.items() if k.startswith("colonne_")},
-        import_method = import_method
-    )
     
     files = []
 

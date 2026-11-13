@@ -115,7 +115,7 @@ class MainWindow(QWidget):
         layout.addWidget(app_widgets.create_header_label("C4"),5,0)
         layout.addWidget(
             app_widgets.create_annotate_button(
-                self.config_handler.config.get("specific_C4Bis") | self.config_handler.config.get("AnnotateC4") | self.config_handler.config.get("general_annotate"),
+                self.config_handler.config.get("specific_C4Bis") | self.config_handler.config.get("AnnotateC4") | self.config_handler.config.get("general_annotate") | self.config_handler.config.get("database"),
                 self.service_manager,
                 'AnnotateC4Bis',
                 self.player,
@@ -123,7 +123,7 @@ class MainWindow(QWidget):
                 ), 6,0)
         layout.addWidget(
             app_widgets.create_annotate_button(
-                self.config_handler.config.get("specific_C4Mis") | self.config_handler.config.get("AnnotateC4") | self.config_handler.config.get("general_annotate"),
+                self.config_handler.config.get("specific_C4Mis") | self.config_handler.config.get("AnnotateC4") | self.config_handler.config.get("general_annotate") | self.config_handler.config.get("database"),
                 self.service_manager,
                 'AnnotateC4Mis',
                 self.player,
