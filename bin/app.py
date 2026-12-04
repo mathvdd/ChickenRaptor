@@ -36,7 +36,7 @@ class MainWindow(QWidget):
             app.setFont(font)
 
         self.setWindowTitle('ChickenRaptor')
-        self.setFixedSize(QSize(1150, 600))
+        self.setFixedSize(QSize(1050, 650))
 
         main_layout = QGridLayout(self)
         self.setLayout(main_layout)
@@ -61,7 +61,7 @@ class MainWindow(QWidget):
         #         background-color: rgba(255,255,255,180);
         #     }
         # """)
-        layout.addWidget(self.logger_widget, 0, 1, 11, 1)
+        layout.addWidget(self.logger_widget, 0, 1, 12, 1)
         self.logger = app_logger.setup_logging(level=logging.DEBUG)
         app_logger.attach_qt_logger(self.logger, self.logger_widget)
         logging.info("CHICKEN RAPTOR IS ON STEROIDS")
@@ -86,7 +86,7 @@ class MainWindow(QWidget):
                 ), 1,0)
 
         layout.addWidget(
-            app_widgets.create_mail_button(
+            app_widgets.create_mail_files_button(
                 self.config_handler.config.get("mail_server") | self.config_handler.config.get("send_email_contract") | self.config_handler.config.get("database"),
                 self.service_manager,
                 "Contracts AutoMail",
@@ -102,7 +102,7 @@ class MainWindow(QWidget):
                 self.player
                 ), 3,0)
         layout.addWidget(
-            app_widgets.create_mail_button(
+            app_widgets.create_mail_files_button(
                 self.config_handler.config.get("mail_server") | self.config_handler.config.get("send_email_A1") | self.config_handler.config.get("database"),
                 self.service_manager,
                 "A1",
@@ -110,9 +110,16 @@ class MainWindow(QWidget):
                 self.player
                 )
                 , 4, 0)
-    
+        layout.addWidget(
+            app_widgets.create_mail_button(
+                self.config_handler.config.get("mail_server") | self.config_handler.config.get("send_email_contrats_manquants"),
+                self.service_manager,
+                "Missing contracts",
+                self.player
+                )
+                , 5, 0)
 
-        layout.addWidget(app_widgets.create_header_label("C4"),5,0)
+        layout.addWidget(app_widgets.create_header_label("C4"),6,0)
         layout.addWidget(
             app_widgets.create_annotate_button(
                 self.config_handler.config.get("specific_C4Bis") | self.config_handler.config.get("AnnotateC4") | self.config_handler.config.get("general_annotate") | self.config_handler.config.get("database"),
@@ -120,7 +127,7 @@ class MainWindow(QWidget):
                 'AnnotateC4Bis',
                 self.player,
                 rename_C4
-                ), 6,0)
+                ), 7,0)
         layout.addWidget(
             app_widgets.create_annotate_button(
                 self.config_handler.config.get("specific_C4Mis") | self.config_handler.config.get("AnnotateC4") | self.config_handler.config.get("general_annotate") | self.config_handler.config.get("database"),
@@ -128,29 +135,29 @@ class MainWindow(QWidget):
                 'AnnotateC4Mis',
                 self.player,
                 rename_C4
-                ), 7,0)
+                ), 8,0)
         layout.addWidget(
-            app_widgets.create_mail_button(
+            app_widgets.create_mail_files_button(
                 self.config_handler.config.get("mail_server") | self.config_handler.config.get("send_email_C4") | self.config_handler.config.get("database"),
                 self.service_manager,
                 "C4 AutoMail",
                 info_from_RN,
                 self.player
                 )
-                , 8, 0)
+                , 9, 0)
         
         label = QLabel(self)
         pixmap = QPixmap(os.path.join(self.config_handler.package_path, '..', 'assets', 'ChickenRaptor_medium.png'))
         label.setPixmap(pixmap)
-        layout.addWidget(label, 9, 0)
+        layout.addWidget(label, 10, 0)
 
         layout.addWidget(
             app_widgets.create_update_button(
                 self.logger_widget,
                 self.service_manager,
                 self.player
-                ), 10,0)
-        layout.setRowStretch(10, 1)
+                ), 11,0)
+        layout.setRowStretch(11, 1)
 
 
         # parameter_page

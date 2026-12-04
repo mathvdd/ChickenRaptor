@@ -219,6 +219,17 @@ class RptConfig():
                 "update_TRI1" : ConfigElement(True, bool, display=None), 
                 "open_explorer" : ConfigElement(True, bool, display="Ouvrir Explorer")
             },
+
+            "send_email_contrats_manquants" : {
+                "xlsx_manquants_path" : ConfigElement("", str, display=None),
+                "mail_subject" : ConfigElement("Available fields: date_in: {date_in}, date_out: {date_out}", str, display="Sujet"),
+                "mail_body" : ConfigElement("Available fields: prenom: {prenom}, numero contrat : {barcode}", str, display="Corps de texte"),
+                "colonne_nom" : ConfigElement("Nom", str, display='Colonne "Nom"'),
+                "colonne_prenom" : ConfigElement("Prenom", str, display='Colonne "Prénom"'),
+                "colonne_mail" : ConfigElement("EMail", str, display='Colonne "e-mail"'),
+                "colonne_barcode" : ConfigElement("Barcode", str, display='Colonne "barcode"'),
+
+            },
         }
 
 

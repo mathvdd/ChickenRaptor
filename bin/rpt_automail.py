@@ -19,8 +19,68 @@ def replace_in_text(to_parse : str, replace : dict, log_name : str):
     return to_parse
 
 
-def send_emails(config: dict, perso_info_extract):
+def make_and_send_email(pdict:dict, config:dict, attached:str = None):
+    msg = EmailMessage()
+    msg["to"] = pdict[config['colonne_mail'].get_value()]
+    msg["from"] = config["sender_email"].get_value()
 
+    ccs = []
+    if config.get("cc_extra") is not None:
+        ccs.append(config["cc_extra"].get_value())
+    if config.get("cc_to_mailcont") is not None and config["cc_to_mailcont"].get_value():
+        ccs.append(pdict['MAILCONT'])
+    if len(ccs) > 0:
+        msg["Cc"] = ", ".join(ccs)
+
+    msg["subject"] = replace_in_text(
+            to_parse = config["mail_subject"].get_value(),
+            replace = {
+                "date_in_xlsx" : pdict[config['colonne_date_in'].get_value()] if (config.get('colonne_date_in') and pdict.get(config['colonne_date_in'])) else None,
+                "date_out_xlsx" : pdict[config['colonne_date_out'].get_value()] if (config.get('colonne_date_out') and pdict.get(config['colonne_date_out'])) else None,
+                "barcode" : pdict[config['colonne_barcode'].get_value()],
+                "date_in" : pdict["date_in"] if pdict.get("date_in") else None,
+                "date_out" : pdict["date_out"] if pdict.get("date_out") else None,
+                "a1" : pdict["A1"] if pdict.get("A1") else None
+
+            },
+            log_name = "mail_subject")
+            
+    msg.set_content(
+        replace_in_text(
+            to_parse = config["mail_body"].get_value(),
+            replace = {
+                "prenom" : pdict[config['colonne_prenom'].get_value()].lower().capitalize(),
+                "date_in_xlsx" : pdict[config['colonne_date_in'].get_value()] if (config.get('colonne_date_in') and pdict.get(config['colonne_date_in'])) else None,
+                "date_out_xlsx" : pdict[config['colonne_date_out'].get_value()] if (config.get('colonne_date_out') and pdict.get(config['colonne_date_out'])) else None,
+                "barcode" : pdict[config['colonne_barcode'].get_value()],
+                "date_in" : pdict["date_in"] if pdict.get("date_in") else None,
+                "date_out" : pdict["date_out"] if pdict.get("date_out") else None,
+                "a1" : pdict["A1"] if pdict.get("A1") else None
+            },
+            log_name = "mail_body")
+        .replace("\\n", "\n")
+    )
+
+    if attached is not None:
+        with open(attached, "rb") as pdf_file:
+            pdf_data = pdf_file.read()
+            msg.add_attachment(
+                pdf_data,
+                maintype="application",
+                subtype="pdf",
+                filename=os.path.basename(attached)
+            )
+
+    with smtplib.SMTP_SSL(config["smtp_server"].get_value(), config["smtp_port"].get_value()) as server:
+        # server.set_debuglevel(1)
+        if config["enable_starttls"].get_value():
+            server.starttls()
+        server.login(config['sender_email'].get_value(), config['sender_pwd'].get_value())
+        server.send_message(msg)
+
+def send_emails_files(config: dict, perso_info_extract):
+
+    
     db_data = rpt_db_connect.get_db(config)
     
     validate_path(config["to_send_folder_path"].get_value(), "to_send_folder_path")
@@ -41,85 +101,30 @@ def send_emails(config: dict, perso_info_extract):
     for f in files:
         
         count += 1
-        try:
-            pdict = perso_info_extract(db_data, f)
+        pdict = perso_info_extract(db_data, f)
 
-            ## check this log_name thing and pdf_info not always generated
+        ## check this log_name thing and pdf_info not always generated
 
+        logging.info(f"{count}/{len(files)} Sending to {pdict[config['colonne_prenom'].get_value()]} {pdict[config['colonne_nom'].get_value()]} ({pdict[config['colonne_mail'].get_value()]})")
 
-            msg = EmailMessage()
-            msg["to"] = pdict[config['colonne_mail'].get_value()]
-            msg["from"] = config["sender_email"].get_value()
-
-            ccs = []
-            if config.get("cc_extra") is not None:
-                ccs.append(config["cc_extra"].get_value())
-            if config.get("cc_to_mailcont") is not None and config["cc_to_mailcont"].get_value():
-                ccs.append(pdict['MAILCONT'])
-            if len(ccs) > 0:
-                msg["Cc"] = ", ".join(ccs)
-
-            msg["subject"] = replace_in_text(
-                    to_parse = config["mail_subject"].get_value(),
-                    replace = {
-                        "date_in_xlsx" : pdict[config['colonne_date_in'].get_value()],
-                        "date_out_xlsx" : pdict[config['colonne_date_out'].get_value()],
-                        "barcode" : pdict[config['colonne_barcode'].get_value()],
-                        "date_in" : pdict["date_in"] if pdict.get("date_in") else None,
-                        "date_out" : pdict["date_out"] if pdict.get("date_out") else None,
-                        "a1" : pdict["A1"] if pdict.get("A1") else None
-
-                    },
-                    log_name = "mail_subject")
-                    
-            msg.set_content(
-                replace_in_text(
-                    to_parse = config["mail_body"].get_value(),
-                    replace = {
-                        "prenom" : pdict[config['colonne_prenom'].get_value()].lower().capitalize(),
-                        "date_in_xlsx" : pdict[config['colonne_date_in'].get_value()],
-                        "date_out_xlsx" : pdict[config['colonne_date_out'].get_value()],
-                        "barcode" : pdict[config['colonne_barcode'].get_value()],
-                        "date_in" : pdict["date_in"] if pdict.get("date_in") else None,
-                        "date_out" : pdict["date_out"] if pdict.get("date_out") else None,
-                        "a1" : pdict["A1"] if pdict.get("A1") else None
-                    },
-                    log_name = "mail_body")
-                .replace("\\n", "\n")
-            )
+        make_and_send_email(pdict, config, f)
+        
             
 
-            with open(f, "rb") as pdf_file:
-                pdf_data = pdf_file.read()
-            msg.add_attachment(
-                pdf_data,
-                maintype="application",
-                subtype="pdf",
-                filename=os.path.basename(f)
-            )
-            logging.info(f"{count}/{len(files)} Sending to {pdict[config['colonne_prenom'].get_value()]} {pdict[config['colonne_nom'].get_value()]} ({pdict[config['colonne_mail'].get_value()]})")    
-            with smtplib.SMTP_SSL(config["smtp_server"].get_value(), config["smtp_port"].get_value()) as server:
-                # server.set_debuglevel(1)
-                if config["enable_starttls"].get_value():
-                    server.starttls()
-                server.login(config['sender_email'].get_value(), config['sender_pwd'].get_value())
-                server.send_message(msg)
+        if config.get("update_TRI1") is not None and config["update_TRI1"].get_value():
 
-            if config.get("update_TRI1") is not None and config["update_TRI1"].get_value():
-                rpt_db_connect.update_tri1(db_path, pdict["Id"])
+            db_path = validate_file_path(config["accdb_path"].get_value(), "accdb_path")
+            rpt_db_connect.update_tri1(db_path, pdict["Id"])
 
-            if copy_after_send_path is not None:
-                logging.info(f"Copying {f}")
-                shutil.copy(f, os.path.join(copy_after_send_path , os.path.basename(f)))
+        if copy_after_send_path is not None:
+            logging.info(f"Copying {f}")
+            shutil.copy(f, os.path.join(copy_after_send_path , os.path.basename(f)))
 
-            if config["delete_after_sent"].get_value():
-                # os.remove(f)
-                logging.info(f"Deleting {f}")
-                os.remove(f)
+        if config["delete_after_sent"].get_value():
+            # os.remove(f)
+            logging.info(f"Deleting {f}")
+            os.remove(f)
 
-        except Exception as e:
-            logging.debug(e)            
-            logging.warning(f"{count}/{len(files)} Operation aborted for {f}")
 
 
     if config.get("open_explorer") and config["open_explorer"].get_value():
@@ -129,3 +134,27 @@ def send_emails(config: dict, perso_info_extract):
         elif os.name == "nt":
             import subprocess
             subprocess.Popen(["explorer", config["copy_after_send_path"].get_value()])
+
+
+def send_emails(config: dict):
+
+
+    #more in rpt_db_connect
+    logging.info(f"Reading {config['xlsx_manquants_path'].get_value()}")
+    db_path = validate_file_path(config["xlsx_manquants_path"].get_value(), "xlsx_manquants_path")
+    
+    tab = pd.read_excel(db_path)
+
+    count = 0
+    for _, row in tab.iterrows():
+
+        count += 1
+
+        pdict = row.to_dict()
+
+        logging.info(f"{count}/{len(tab)} Sending to {pdict[config['colonne_prenom'].get_value()]} {pdict[config['colonne_nom'].get_value()]} ({pdict[config['colonne_mail'].get_value()]})")    
+                
+        make_and_send_email(pdict, config)
+        
+        
+

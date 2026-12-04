@@ -157,7 +157,7 @@ def create_update_button(logger_widget, service_manager, player = None):
     return button
 
 
-def create_mail_button(config, service_manager, butname, perso_info_selector, player = None):
+def create_mail_files_button(config, service_manager, butname, perso_info_selector, player = None):
     
     button = QPushButton(butname)
     
@@ -166,7 +166,34 @@ def create_mail_button(config, service_manager, butname, perso_info_selector, pl
         button.setEnabled(False)
 
         try:
-            service_manager.submit(lambda: rpt_automail.send_emails(config, perso_info_selector), service_name)
+            service_manager.submit(lambda: rpt_automail.send_emails_files(config, perso_info_selector), service_name)
+        except Exception as e:
+            logging.critical(f"Failed during: {service_name}", exc_info=True)
+
+    def on_finished(name):
+        if name == service_name:
+            button.setEnabled(True)
+            if player:
+                player.randomly_play_random()
+
+
+    service_manager.worker.finished.connect(on_finished)
+    service_manager.worker.failed.connect(on_finished)
+    
+    button.clicked.connect(on_click)
+    return button
+
+
+def create_mail_button(config, service_manager, butname, player = None):
+    
+    button = QPushButton(butname)
+    
+    service_name = f"RAPTOR EMAIL SERVICE: {butname}"
+    def on_click():
+        button.setEnabled(False)
+
+        try:
+            service_manager.submit(lambda: rpt_automail.send_emails(config), service_name)
         except Exception as e:
             logging.critical(f"Failed during: {service_name}", exc_info=True)
 
