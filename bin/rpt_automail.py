@@ -143,7 +143,14 @@ def send_emails(config: dict):
     logging.info(f"Reading {config['xlsx_manquants_path'].get_value()}")
     db_path = validate_file_path(config["xlsx_manquants_path"].get_value(), "xlsx_manquants_path")
     
+    
     tab = pd.read_excel(db_path)
+
+    tab[config["colonne_date_in"].get_value()] = pd.to_datetime(tab[config["colonne_date_in"].get_value()], errors = "coerce")
+    tab[config["colonne_date_in"].get_value()] = tab[config["colonne_date_in"].get_value()].dt.strftime("%d/%m/%Y")
+
+    tab[config["colonne_date_out"].get_value()] = pd.to_datetime(tab[config["colonne_date_out"].get_value()], errors = "coerce")
+    tab[config["colonne_date_out"].get_value()] = tab[config["colonne_date_out"].get_value()].dt.strftime("%d/%m/%Y")
 
     count = 0
     for _, row in tab.iterrows():

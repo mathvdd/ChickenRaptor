@@ -223,11 +223,13 @@ class RptConfig():
             "send_email_contrats_manquants" : {
                 "xlsx_manquants_path" : ConfigElement("", str, display=None),
                 "mail_subject" : ConfigElement("Available fields: date_in: {date_in}, date_out: {date_out}", str, display="Sujet"),
-                "mail_body" : ConfigElement("Available fields: prenom: {prenom}, numero contrat : {barcode}", str, display="Corps de texte"),
+                "mail_body" : ConfigElement("Available fields: prenom: {prenom}, numero contrat : {barcode}, {date_in_xlsx}, {date_out_xlsx}", str, display="Corps de texte"),
                 "colonne_nom" : ConfigElement("Nom", str, display='Colonne "Nom"'),
                 "colonne_prenom" : ConfigElement("Prenom", str, display='Colonne "Prénom"'),
                 "colonne_mail" : ConfigElement("EMail", str, display='Colonne "e-mail"'),
-                "colonne_barcode" : ConfigElement("Barcode", str, display='Colonne "barcode"'),
+                "colonne_barcode" : ConfigElement("Étiquettes de lignes", str, display='Colonne "barcode"'),
+                "colonne_date_in" : ConfigElement("DateIn", str, display='Colonne "date in"'),
+                "colonne_date_out" : ConfigElement("DateOut", str, display='Colonne "date out"'),
 
             },
         }
