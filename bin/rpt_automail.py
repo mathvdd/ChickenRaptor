@@ -35,8 +35,8 @@ def make_and_send_email(pdict:dict, config:dict, attached:str = None):
     msg["subject"] = replace_in_text(
             to_parse = config["mail_subject"].get_value(),
             replace = {
-                "date_in_xlsx" : pdict[config['colonne_date_in'].get_value()] if (config.get('colonne_date_in') and pdict.get(config['colonne_date_in'])) else None,
-                "date_out_xlsx" : pdict[config['colonne_date_out'].get_value()] if (config.get('colonne_date_out') and pdict.get(config['colonne_date_out'])) else None,
+                "date_in_xlsx" : pdict[config['colonne_date_in'].get_value()] if (config.get('colonne_date_in') ) else None,
+                "date_out_xlsx" : pdict[config['colonne_date_out'].get_value()] if (config.get('colonne_date_out')) else None,
                 "barcode" : pdict[config['colonne_barcode'].get_value()],
                 "date_in" : pdict["date_in"] if pdict.get("date_in") else None,
                 "date_out" : pdict["date_out"] if pdict.get("date_out") else None,
@@ -50,8 +50,8 @@ def make_and_send_email(pdict:dict, config:dict, attached:str = None):
             to_parse = config["mail_body"].get_value(),
             replace = {
                 "prenom" : pdict[config['colonne_prenom'].get_value()].lower().capitalize(),
-                "date_in_xlsx" : pdict[config['colonne_date_in'].get_value()] if (config.get('colonne_date_in') and pdict.get(config['colonne_date_in'])) else None,
-                "date_out_xlsx" : pdict[config['colonne_date_out'].get_value()] if (config.get('colonne_date_out') and pdict.get(config['colonne_date_out'])) else None,
+                "date_in_xlsx" : pdict[config['colonne_date_in'].get_value()] if (config.get('colonne_date_in') ) else None,
+                "date_out_xlsx" : pdict[config['colonne_date_out'].get_value()] if (config.get('colonne_date_out') ) else None,
                 "barcode" : pdict[config['colonne_barcode'].get_value()],
                 "date_in" : pdict["date_in"] if pdict.get("date_in") else None,
                 "date_out" : pdict["date_out"] if pdict.get("date_out") else None,
