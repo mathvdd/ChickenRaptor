@@ -19,7 +19,7 @@ def replace_in_text(to_parse : str, replace : dict, log_name : str):
     return to_parse
 
 
-def make_and_send_email(pdict:dict, config:dict, attached:str = None):
+def make_and_send_email(pdict:dict, config:dict, attached:str | None = None):
     msg = EmailMessage()
     msg["to"] = pdict[config['colonne_mail'].get_value()]
     msg["from"] = config["sender_email"].get_value()

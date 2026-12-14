@@ -203,7 +203,8 @@ class DbData:
 
     def return_from_a1(self, a1_number : str) -> dict:
 
-        res = self.tab.loc[self.tab["A1"] == a1_number]
+        # res = self.tab.loc[self.tab["A1"] == a1_number]
+        res = self.tab.loc[self.tab["A1"].astype(str).str.startswith(str(a1_number))]
 
         if len(res) == 0:
             raise ValueError(
