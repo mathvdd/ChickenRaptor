@@ -1,4 +1,5 @@
 import logging
+import os
 from PyQt6.QtCore import QObject, pyqtSignal
 from html import escape
 
@@ -48,6 +49,20 @@ def setup_logging(level=logging.INFO):
     console.setFormatter(formatter)
 
     logger.addHandler(console)
+
+    file_formatter = logging.Formatter(
+        "[%(asctime)s] [%(levelname)s] %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S"
+    )
+
+    # File handler
+    file_handler = logging.FileHandler(
+        os.path.join(os.path.dirname(__file__), "..", "ChickenRaptor.log"),
+        encoding="utf-8",
+        mode="a"
+    )
+    file_handler.setFormatter(file_formatter)
+    logger.addHandler(file_handler)
 
     return logger
 
