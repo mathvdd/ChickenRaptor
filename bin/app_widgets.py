@@ -82,6 +82,7 @@ def create_update_button(logger_widget, service_manager, player = None):
         behind = git_get_behind()
         if behind == 0:
             logging.info("Already up to date.")
+            install_requirements()
         else:    
 
             logging.info(
@@ -111,6 +112,38 @@ def create_update_button(logger_widget, service_manager, player = None):
         )
 
         os._exit(0)
+
+    def install_requirements():
+        requirements = os.path.join(base, "requirements.txt")
+
+        if not os.path.isfile(requirements):
+            logging.warning("requirements.txt not found. Skipping dependency installation.")
+            return
+
+        logging.info("Installing/updating Python dependencies...")
+
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pip",
+                "install",
+                "-r",
+                requirements,
+            ],
+            cwd=base,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+        if result.stdout:
+            logging.info(result.stdout)
+
+        # if result.stderr:
+        #     logging.info(result.stderr)
+
+        logging.info("Dependencies successfully installed.")
 
     behind = git_get_behind()
     
